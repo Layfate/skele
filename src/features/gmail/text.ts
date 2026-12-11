@@ -1,4 +1,4 @@
-// Emails as text: HTML bodies to Markdown (for pages and the AI), reply quoting, and the
+// Emails as text: HTML bodies to Markdown (for pages), reply quoting, and the
 // sandboxed document the mail view shows HTML email in.
 
 import { gmailUrl, parseAddress, type Mail } from "./api";

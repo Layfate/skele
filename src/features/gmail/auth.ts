@@ -471,17 +471,6 @@ export async function endedReason() {
   return (await appMeta.get<string>(KEY_ENDED)) ?? null;
 }
 
-const KEY_AI = "gmail:ai";
-
-/** Whether AI chats may search and read your mail (off until you turn it on). */
-export async function aiAccess() {
-  return (await appMeta.get<boolean>(KEY_AI)) === true;
-}
-
-export async function setAiAccess(on: boolean) {
-  await appMeta.set(KEY_AI, on);
-}
-
 async function revoke(token: string) {
   try {
     await fetch(REVOKE_URL, {

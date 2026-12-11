@@ -91,7 +91,7 @@ export function MailPage() {
           icon={Mail}
           className="flex-1"
           title="Connect Gmail to read and send mail here"
-          description={status.data.ended ?? "Read your inbox, reply, save emails as pages and let the AI look things up in your mail. Set it up in Settings → Integrations."}
+          description={status.data.ended ?? "Read your inbox, reply and save emails as pages. Set it up in Settings → Integrations."}
           action={
             <Button asChild>
               <Link href={routes.settings("integrations")}>Set up Gmail</Link>

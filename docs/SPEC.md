@@ -208,7 +208,7 @@ server. Full details: [DESKTOP.md](DESKTOP.md).
   (`src/lib/desktop.ts`) is a no-op in browsers.
 - **Least privilege:** the page has no general file-system, shell or Node access; its
   permissions are listed in `src-tauri/capabilities/`, and the CSP allows only the bundled app
-  plus the Spotify, Google sign-in and Gmail APIs (and the AI providers).
+  plus the Spotify, Google sign-in and Gmail APIs.
 - **Builds:** Windows (NSIS, MSI, portable zip), macOS (DMG, signed and notarised when
   credentials are set) and Linux (AppImage, deb, rpm, tarball), built and smoke-tested by
   `.github/workflows/build.yml`.

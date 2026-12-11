@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SettingsCard } from "@/features/settings/components/settings-page";
-import { Toggle } from "@/features/ai/components/settings/providers";
 import { isDesktop } from "@/lib/desktop";
 import { errorText } from "@/lib/oauth";
 import { routes } from "@/lib/routes";
@@ -24,13 +23,7 @@ import {
   setClient,
   type DesktopSignIn,
 } from "../auth";
-import {
-  gmailKeys,
-  useGmailAiAccess,
-  useGmailProfile,
-  useGmailStatus,
-  useSetGmailAiAccess,
-} from "../hooks";
+import { gmailKeys, useGmailProfile, useGmailStatus } from "../hooks";
 
 const ext = "inline-flex items-center gap-0.5 text-foreground underline";
 
@@ -39,8 +32,6 @@ export function GmailSettings() {
   const status = useGmailStatus();
   const connected = !!status.data?.connected;
   const me = useGmailProfile(connected);
-  const ai = useGmailAiAccess();
-  const setAi = useSetGmailAiAccess();
   const [draft, setDraft] = useState<{
     clientId: string;
     clientSecret: string;
@@ -212,7 +203,7 @@ export function GmailSettings() {
     <>
       <SettingsCard
         title="Gmail"
-        description="Optional. Read and send your email in Skele, save emails as pages, and let the AI look things up in your mail. Skele talks to Google only after you connect, straight from this device."
+        description="Optional. Read and send your email in Skele and save emails as pages. Skele talks to Google only after you connect, straight from this device."
       >
         <div className="flex items-center gap-3">
           <span className="flex size-8 items-center justify-center rounded-lg bg-red-500/10 text-red-600 dark:text-red-400">
@@ -310,16 +301,6 @@ export function GmailSettings() {
             </button>{" "}
             and open it in any browser on this computer.
           </p>
-        )}
-        {connected && (
-          <div className="mt-4 border-t pt-4">
-            <Toggle
-              label="Let the AI read your mail"
-              hint="AI chats with the Claude API, OpenAI API or OpenRouter can search and read your emails when you ask about them. Emails go only to the provider that answers, and only the ones it looks up. The AI can't send, change or delete mail."
-              checked={!!ai.data}
-              onChange={(on) => setAi.mutate(on)}
-            />
-          </div>
         )}
       </SettingsCard>
 

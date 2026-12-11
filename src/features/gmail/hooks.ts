@@ -18,14 +18,7 @@ import {
   type Draft,
   type Folder,
 } from "./api";
-import {
-  aiAccess,
-  builtInClient,
-  endedReason,
-  isConnected,
-  ownClient,
-  setAiAccess,
-} from "./auth";
+import { builtInClient, endedReason, isConnected, ownClient } from "./auth";
 
 export const gmailKeys = {
   all: ["gmail"] as const,
@@ -35,7 +28,6 @@ export const gmailKeys = {
     ["gmail", "list", folder, query] as const,
   message: (id: string) => ["gmail", "message", id] as const,
   unread: ["gmail", "unread"] as const,
-  ai: ["gmail", "ai"] as const,
 };
 
 export function useGmailStatus() {
@@ -132,21 +124,5 @@ export function useSendMail() {
       qc.invalidateQueries({ queryKey: ["gmail", "list"] });
     },
     onError: (e) => toast.error(errorText(e, "Couldn't send the email.")),
-  });
-}
-
-export function useGmailAiAccess() {
-  return useQuery({
-    queryKey: gmailKeys.ai,
-    queryFn: aiAccess,
-    staleTime: Infinity,
-  });
-}
-
-export function useSetGmailAiAccess() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (on: boolean) => setAiAccess(on),
-    onMutate: (on) => qc.setQueryData(gmailKeys.ai, on),
   });
 }

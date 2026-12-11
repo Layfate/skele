@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LocalError } from "@/data/common";
+import { removeAiData } from "@/data/registry";
 import { installDesktopLinkHandler, isDesktop } from "@/lib/desktop";
 import { UpdateWatcher } from "@/features/desktop/update-watcher";
 
@@ -29,6 +30,9 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => installDesktopLinkHandler(), []);
+  useEffect(() => {
+    removeAiData().catch((e) => console.warn("[skele] couldn't remove old AI chat data", e));
+  }, []);
   useEffect(() => {
     // Offline support for the web build. Not used in development or inside the desktop app.
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator) || isDesktop()) return;

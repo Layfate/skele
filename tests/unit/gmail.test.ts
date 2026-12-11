@@ -18,7 +18,6 @@ import {
 } from "@/features/gmail/auth";
 import { bodies, buildMime, checkAddresses, decodeBody, decodeEntities, encodeHeader, gmailFetch, GmailError, listMail, parseAddress, toMail } from "@/features/gmail/api";
 import { forwardSubject, mailToPage, quoted, replyAllCc, replySubject } from "@/features/gmail/text";
-import { gmailTools } from "@/features/gmail/ai-tools";
 import { base64url } from "@/lib/oauth";
 
 const native = vi.hoisted(() => ({ invoke: vi.fn(), openUrl: vi.fn() }));
@@ -341,19 +340,5 @@ describe("replies and pages", () => {
     expect(page.markdown).toContain("**From:** Ada \\<ada@x.com\\>");
     expect(page.markdown).toContain("[Open in Gmail](https://mail.google.com/mail/?authuser=me%40x.com#all/t1)");
     expect(page.markdown).toContain("See you *soon*");
-  });
-});
-
-describe("gmail AI tools", () => {
-  it("lists search results with ids and reads one email", async () => {
-    await appMeta.set("gmail:tokens", { accessToken: "a1", refreshToken: "r1", expiresAt: Date.now() + 1e6, scope: "" });
-    const raw = { id: "m1", threadId: "t1", snippet: "Your invoice", internalDate: "1700000000000", payload: { mimeType: "text/plain", headers: [{ name: "From", value: "Shop <s@x.com>" }, { name: "Subject", value: "Invoice" }], body: { size: 1, data: b64("Total: 12 €") } } };
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.includes("/messages?") ? json(200, { messages: [{ id: "m1" }] }) : json(200, raw))));
-    const [search, read] = gmailTools();
-    const found = await search.run({ query: "invoice" });
-    expect(found.text).toMatch(/id: m1 .*from: Shop <s@x.com> \| subject: Invoice/);
-    const full = await read.run({ id: "m1" });
-    expect(full.text).toMatch(/^From: Shop <s@x.com>/);
-    expect(full.text).toContain("Total: 12 €");
   });
 });

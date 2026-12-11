@@ -133,3 +133,12 @@ export const appMeta = {
     await registryDb().meta.delete(key);
   },
 };
+
+/** Is this a row the removed AI chat saved (chats, AI settings and API keys, Gmail's AI switch)? */
+export const isRemovedAiKey = (key: string) => key.startsWith("ai:") || key === "gmail:ai";
+
+/** Deletes what the removed AI chat left in the registry, API keys included. Safe to run on every start. */
+export async function removeAiData() {
+  const keys = (await registryDb().meta.all()).map((row) => row.key).filter(isRemovedAiKey);
+  if (keys.length) await registryDb().meta.bulkDelete(keys);
+}

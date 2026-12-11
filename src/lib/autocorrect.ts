@@ -1,7 +1,7 @@
 // Autocorrect: fixes common typos and contractions as you type, turns typed symbols into
 // typographic ones (-> into →), curls quotes, and expands the user's own shortcuts. It runs
-// when a word ends (space or punctuation), and Backspace right after undoes it. Pure functions:
-// the page editor (a ProseMirror plugin) and the chat box (a textarea) both call these.
+// when a word ends (space or punctuation), and Backspace right after undoes it. Pure functions,
+// called by the page editor (a ProseMirror plugin).
 
 export type Replacement = { from: string; to: string };
 
@@ -13,8 +13,6 @@ export type AutocorrectOptions = {
   symbols: boolean;
   /** "straight" → “curly” quotes and apostrophes. */
   smartQuotes: boolean;
-  /** Also in the AI chat's message box (typos and your own shortcuts only: messages often hold code). */
-  inChat: boolean;
   /** The user's own shortcuts, e.g. omw → on my way. */
   replacements: Replacement[];
 };
@@ -24,7 +22,6 @@ export const DEFAULT_AUTOCORRECT: AutocorrectOptions = {
   typos: true,
   symbols: true,
   smartQuotes: false,
-  inChat: true,
   replacements: [],
 };
 

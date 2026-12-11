@@ -6,6 +6,15 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- **AI chat and every AI integration:** the Chat page, Settings → AI (providers, local models,
+  MCP servers, plugins, skills, agents, usage), the New AI chat shortcut, Gmail's "Let the AI
+  read your mail" switch and autocorrect's "In AI chat messages too". Skele no longer runs the
+  Claude Code, Codex or Ollama programs or talks to the Anthropic, OpenAI or OpenRouter APIs,
+  and the desktop app's CSP no longer allows them. Saved chats, AI settings and API keys are
+  deleted from the app registry the first time the new version starts.
+
 ## [0.2.4] - 2026-11-21
 
 ### Added

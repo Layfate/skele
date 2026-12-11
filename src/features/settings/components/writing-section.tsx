@@ -63,18 +63,11 @@ export function WritingSection() {
             onChange={(symbols) => set({ symbols })}
           />
           <Row label="Smart quotes" hint={'"Straight" → “curly” quotes and apostrophes.'} checked={o.smartQuotes} disabled={off} onChange={(smartQuotes) => set({ smartQuotes })} />
-          <Row
-            label="In AI chat messages too"
-            hint="Typos and your own shortcuts only, never inside `code`. Symbols and curly quotes stay off there, since messages often hold code."
-            checked={o.inChat}
-            disabled={off}
-            onChange={(inChat) => set({ inChat })}
-          />
         </div>
         <p className="mt-4 text-xs text-muted-foreground">Never inside code blocks or inline code.</p>
       </SettingsCard>
 
-      <SettingsCard title="Text shortcuts" description="Type the shortcut, then a space or punctuation, and it's replaced. Works in pages and in AI chat messages.">
+      <SettingsCard title="Text shortcuts" description="Type the shortcut, then a space or punctuation, and it's replaced. Works in pages.">
         {o.replacements.length > 0 && (
           <ul className="mb-3 divide-y rounded-lg border">
             {o.replacements.map((r) => (

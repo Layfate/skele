@@ -1,7 +1,6 @@
 # Gmail integration (optional)
 
-Skele can show your Gmail inbox, send and reply to email, save an email as a page, and let the
-AI search and read your mail. It talks to the Gmail API straight from your device with
+Skele can show your Gmail inbox, send and reply to email, and save an email as a page. It talks to the Gmail API straight from your device with
 **OAuth 2.0 Authorization Code + PKCE**, using your own Google Cloud OAuth client. Nothing goes
 through a Skele server.
 
@@ -70,11 +69,6 @@ verification plus a yearly third-party security assessment for that.
 - **Save as a page:** turns the email into a page in the current workspace: the subject as the
   title, sender, recipients, date, an **Open in Gmail** link, and the body as Markdown
   (headings, links, lists, emphasis kept).
-- **AI:** with **Let the AI read your mail** on (Settings → Integrations → Gmail, off by
-  default), the Claude API, OpenAI API and OpenRouter get two read-only tools: `gmail_search`
-  (Gmail search syntax) and `gmail_read`. Ask "what did the airline send me about my flight?"
-  or "summarise this week's emails from Ada". Only the emails the model looks up are sent, to
-  the provider that answers. Claude Code, Codex and local models don't get these tools.
 
 ## Privacy
 

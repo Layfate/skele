@@ -13,7 +13,7 @@
 </h1>
 
 <p align="center">
-  Free and open source, with an optional AI workspace. No account, no server: everything you write stays on your device.
+  Free and open source. No account, no server: everything you write stays on your device.
 </p>
 
 <p align="center">
@@ -56,15 +56,10 @@ Skele runs as a **desktop app** for Windows, macOS and Linux, and as an installa
 - **Your data, your files:** Markdown import and export (an Obsidian vault works in both
   directions), complete `.skele` backups, and automatic recovery points
 - **Offline:** everything works without a network connection
-- **AI workspace (optional):** chat with Claude, Codex or a local model (Ollama) about your
-  notes. The desktop app uses your existing Claude Code / Codex sign-in and can let them read
-  or edit a folder you choose, with MCP servers, plugins, skills, `@agents` that answer side by
-  side, plan-limit tracking and a local fallback. Anywhere else, bring your own Anthropic or
-  OpenAI API key. Nothing is sent until you send a message. See [docs/AI.md](docs/AI.md)
 - **Colour themes:** Claude, ChatGPT, VS Code, GitHub, Nord, Dracula, Catppuccin and more,
   each in light and dark
-- **Optional Gmail:** read, search, send and reply, save emails as pages, and let the AI look
-  things up in your mail (your own Google Cloud client, straight from your device)
+- **Optional Gmail:** read, search, send and reply, and save emails as pages (your own Google
+  Cloud client, straight from your device)
 - **Optional Spotify** playback controls (your own Spotify app, PKCE, no secrets)
 - **Desktop app:** native window, menus and file dialogs, workspaces stored as SQLite files,
   a portable mode, and optional signed in-app updates
@@ -269,7 +264,7 @@ src-tauri/               desktop shell (Rust): SQLite storage, data paths, updat
 scripts/                 build, artifact collection, release assembly, smoke tests
 tests/unit/ · tests/e2e/ · tests/desktop/
 .github/workflows/       ci.yml · build.yml · release.yml
-docs/                    desktop, releasing, data format, migration, deployment, AI, status
+docs/                    desktop, releasing, data format, migration, deployment, status
 ```
 
 ### Stack
