@@ -155,7 +155,7 @@ try {
     // Connect Spotify (simulated) through the normal settings flow.
     await page.goto(`${BASE}/settings/?tab=integrations`);
     await page.locator("#spotify-client").fill("0123456789abcdef0123456789abcdef");
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.locator("form", { has: page.locator("#spotify-client") }).getByRole("button", { name: "Save" }).click();
     await page.getByRole("button", { name: "Connect Spotify" }).click();
     await page.getByText("Premium — full playback control.").waitFor({ timeout: 30_000 });
     await sidebar.getByRole("region", { name: "Spotify" }).getByText("Slow Mornings").waitFor();

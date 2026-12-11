@@ -56,11 +56,21 @@ Skele runs as a **desktop app** for Windows, macOS and Linux, and as an installa
 - **Your data, your files:** Markdown import and export (an Obsidian vault works in both
   directions), complete `.skele` backups, and automatic recovery points
 - **Offline:** everything works without a network connection
-- **Colour themes:** Claude, ChatGPT, VS Code, GitHub, Nord, Dracula, Catppuccin and more,
-  each in light and dark
-- **Optional Gmail:** read, search, send and reply, and save emails as pages (your own Google
-  Cloud client, straight from your device)
-- **Optional Spotify** playback controls (your own Spotify app, PKCE, no secrets)
+- **Keyboard-first:** a command palette, customisable shortcuts and adjustable interface
+  density
+- **Autocorrect** (Settings → Writing): fixes common typos and missing apostrophes as you type,
+  turns `->`, `--` and `...` into →, — and …, can curl quotes, and expands your own text
+  shortcuts. Backspace right after a correction undoes it, and code is never touched
+- **Colour themes:** Skele, Claude, ChatGPT, VS Code, GitHub, One, Nord, Dracula, Catppuccin,
+  Tokyo Night, Rosé Pine, Solarized and Gruvbox, each in light and dark
+- **Optional Gmail:** inbox, starred, sent and all mail with Gmail search; compose, reply,
+  reply all and forward; save an email as a page. HTML mail opens in a sandboxed view with
+  remote images held back until you ask (your own Google Cloud client, straight from your
+  device; see [docs/GMAIL.md](docs/GMAIL.md))
+- **Optional Spotify:** a now-playing card in the sidebar and an expanded player with
+  playlists, search, recent tracks, devices and a seekable timeline (your own Spotify app,
+  PKCE, no secrets). On Windows, Spotify Free works too: Skele controls the Spotify app through
+  Windows' media controls, no sign-in needed
 - **Desktop app:** native window, menus and file dialogs, workspaces stored as SQLite files,
   a portable mode, and optional signed in-app updates
 
@@ -287,6 +297,8 @@ Zustand · Zod 4 · Tauri 2 · Vitest · Playwright.
 - **Gmail** needs your own Google Cloud OAuth client, and Google ends sign-ins after 7 days
   while that app is in Testing (see [docs/GMAIL.md](docs/GMAIL.md)).
 - **Spotify** needs your own Spotify developer app (see [docs/SPOTIFY.md](docs/SPOTIFY.md)).
+  Spotify requires the owner of a development-mode app to have Premium, and allows up to 5
+  users. Without one, Windows can still control the Spotify app through media controls.
 - The web build and the desktop app keep separate data. Move a workspace between them with a
   `.skele` backup.
 
