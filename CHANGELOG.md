@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Removed
 
 - **AI chat and every AI integration:** the Chat page, Settings → AI (providers, local models,
