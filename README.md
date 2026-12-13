@@ -13,7 +13,7 @@
 </h1>
 
 <p align="center">
-  Free and open source. No account, no server: everything you write stays on your device.
+  Free and open source. No account, no cloud, no AI, no telemetry: everything you write stays on your device.
 </p>
 
 <p align="center">
@@ -27,17 +27,24 @@
   <a href="#features"><b>Features</b></a> •
   <a href="#screenshots"><b>Screenshots</b></a> •
   <a href="#install"><b>Install</b></a> •
+  <a href="#privacy"><b>Privacy</b></a> •
   <a href="#where-your-data-lives"><b>Your data</b></a> •
   <a href="#development"><b>Development</b></a> •
   <a href="CONTRIBUTING.md"><b>Contributing</b></a>
 </p>
 
-Skele is a calm, fast, keyboard-first workspace for notes, tasks, projects and databases. It's
-**local-first**: there's no account and no Skele server, and everything you write stays on your
-device.
+Skele is a calm, fast, keyboard-first workspace for notes, tasks, projects and databases: the
+linked notes of Obsidian and the projects and databases of Notion, in one app that works
+offline. It's **local-first**: there's no account and no Skele server. Your workspace is a
+SQLite file and a folder of attachments on your own disk, and you can export all of it as
+Markdown at any time.
 
-Skele runs as a **desktop app** for Windows, macOS and Linux, and as an installable web app
-(PWA) in any modern browser.
+Skele runs as a **desktop app** for Windows, macOS and Linux (x64 and ARM64), and as an
+installable web app (PWA) in any modern browser.
+
+**Quick start:** [download the latest release](https://github.com/Layfate/skele/releases/latest)
+for your system and open it. The welcome screen lets you **explore a sample workspace**, **create
+a workspace**, **open a `.skele` backup** or **import Markdown notes** (an Obsidian vault works).
 
 <p align="center">
   <picture>
@@ -53,6 +60,10 @@ Skele runs as a **desktop app** for Windows, macOS and Linux, and as an installa
   daily notes, templates, a Markdown source mode, split view and a graph view
 - **Projects and tasks:** list, board and calendar views, bulk actions, and notes linked to tasks
 - **Databases:** table, board, calendar, gallery and list views
+- **Calendar:** one month view of everything with a date: task due dates, database date
+  fields and daily notes
+- **Search:** one command palette (Ctrl/⌘ K) for page text, tasks, projects, database rows and
+  tags, plus every command, with recent searches remembered
 - **Your data, your files:** Markdown import and export (an Obsidian vault works in both
   directions), complete `.skele` backups, and automatic recovery points
 - **Offline:** everything works without a network connection
@@ -190,6 +201,18 @@ There's no Android or iOS build yet.
 `npm run build` produces static files you can host anywhere (see
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)). In the browser, data lives in IndexedDB and the app
 works offline as a PWA.
+
+## Privacy
+
+Skele has no account, no analytics and no telemetry, and since 0.3.0 no AI features. The app
+only goes online when you ask it to:
+
+- **Update checks** (desktop): once a day to GitHub Releases. Turn them off in
+  **Settings → Desktop app**.
+- **Gmail and Spotify**, if you connect them: straight from your device to Google or Spotify
+  with your own developer app. Nothing passes through a Skele server, because there isn't one.
+
+The desktop app's content security policy allows no other hosts.
 
 ## Where your data lives
 
