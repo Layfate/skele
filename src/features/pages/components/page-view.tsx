@@ -25,6 +25,8 @@ import { pageKeys, usePage, usePages, usePurgePage, useRestorePage, useToggleFav
 import { useEditorHost } from "../use-editor-host";
 import { PageHeader } from "./page-header";
 import { PageActionsMenu } from "./page-actions-menu";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useUI } from "@/stores/ui";
 import { PageInfoPanel } from "./page-info-panel";
 import { MarkdownSource } from "./markdown-source";
 
@@ -46,20 +48,27 @@ export function PageView() {
   const pathname = usePathname();
   const pageId = params.get("id") ?? "";
   const splitId = params.get("split");
-  const [panelOpen, setPanelOpen] = useState(() => {
+  const [detailsOpen, setDetailsOpen] = useState(() => {
     try {
       return localStorage.getItem(PANEL_KEY) === "1";
     } catch {
       return false;
     }
   });
-  const togglePanel = () =>
-    setPanelOpen((v) => {
-      try {
-        localStorage.setItem(PANEL_KEY, v ? "0" : "1");
-      } catch {}
-      return !v;
-    });
+  // Details and the chat/music panel share the right side: both only fit in a wide window.
+  const sidePanel = useUI((s) => s.panel);
+  const setSidePanel = useUI((s) => s.setPanel);
+  const wide = useMediaQuery("(min-width: 1500px)");
+  const fits = useMediaQuery("(min-width: 1024px)");
+  const panelOpen = detailsOpen && (!sidePanel || wide);
+  const togglePanel = () => {
+    const open = !panelOpen;
+    if (open && !wide) setSidePanel(null);
+    setDetailsOpen(open);
+    try {
+      localStorage.setItem(PANEL_KEY, open ? "1" : "0");
+    } catch {}
+  };
 
   const setSplit = (id: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -71,7 +80,7 @@ export function PageView() {
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <PageLoader key={pageId} pageId={pageId} panelOpen={panelOpen} onTogglePanel={togglePanel} onOpenSplit={setSplit} />
+        <PageLoader key={pageId} pageId={pageId} panelOpen={panelOpen} onTogglePanel={fits ? togglePanel : undefined} onOpenSplit={setSplit} />
       </div>
       {splitId && splitId !== pageId && (
         <div className="hidden min-w-0 flex-1 flex-col border-l lg:flex">
@@ -326,7 +335,7 @@ function LoadedPage({ page, compact, onClose, panelOpen = false, onTogglePanel, 
           </div>
         </div>
         {panelOpen && !compact && (
-          <div className="hidden xl:flex">
+          <div className="hidden lg:flex">
             <PageInfoPanel page={page} doc={liveDoc} onClose={() => onTogglePanel?.()} onJump={jumpToHeading} onOpenSplit={(id) => onOpenSplit(id)} />
           </div>
         )}

@@ -25,6 +25,9 @@ renders on your device:
   In the desktop app, external links open in the system browser.
 - **Spotify** uses OAuth 2.0 Authorization Code with PKCE. There is no client secret. Tokens
   stay in the local app registry, and backups and Markdown exports never include them.
+- **Chat** API keys stay in the local app registry, and backups and exports never include them.
+  Claude Code and Codex run without tools, MCP servers or shell access, in an empty folder of
+  Skele's own. Replies are rendered as text: no HTML, and no remote images.
 - **Service worker** (web build only) caches the app's own static files. It never caches
   third-party requests.
 

@@ -15,11 +15,12 @@
 
 Skele is a calm, fast, keyboard-first workspace: documents, projects, tasks and structured
 databases in one tree. It borrows the *ideas* of Notion, Linear and Craft — nested pages, a
-block editor, views over data — but has its own identity: a bone-white / graphite palette,
-one configurable accent colour, tight 4-px spacing grid and almost no chrome.
+block editor, views over data — but has its own identity: sheets of
+white paper on a violet-grey desk, a slim "spine" of places marked with a bookmark, one
+configurable accent colour, and one side panel for chat and music.
 
 **Non-goals for v1** (designed for, not built): real-time multi-cursor collaboration,
-offline sync, AI features, automations, native mobile apps, public page publishing.
+offline sync, automations, native mobile apps, public page publishing.
 
 ## 1. Stack (pinned)
 
@@ -49,14 +50,15 @@ pointing at a real Postgres works instead.
   on a **`#121212`** tile. Derived assets: `public/brand/skele-logo.png` (square tile),
   `src/app/icon.png` + `favicon.ico` (rounded tile), `src/app/apple-icon.png`, and the Tauri icon
   set in `src-tauri/icons/` (regenerate with `npx tauri icon src-tauri/app-icon.png -o src-tauri/icons`).
-- Fonts: **Inter** (UI), **JetBrains Mono** (code). Geist is the fallback sans.
+- Fonts: **Atkinson Hyperlegible Next** (UI), **JetBrains Mono** (code).
 - Tokens live in `src/app/globals.css` as CSS variables; components use semantic tokens
   only (`bg-background`, `text-muted-foreground`, `border-border`, `bg-accent`).
-- Neutrals are slightly warm ("bone") in light mode and cool graphite in dark mode.
+- Neutrals are violet-grey, after the logo: `--sidebar` is the desk, `--background` the sheets on it.
+- The bookmark ribbon (`.bookmark`) marks the current place in the spine, and is used nowhere else.
 - Accent colour: user-selectable from 8 presets, stored in preferences, applied as
   `--brand`. Workspaces also have a colour used for their icon tile.
 - Themes: light, dark, system (via `next-themes`, no flash on load).
-- Density: 28-px rows in the sidebar, 14-px base UI text, 16-px editor text.
+- Density: 36-px rows in the page list, 15-px base UI text, 16-px editor text.
 - Every interactive element has a visible `:focus-visible` ring; hit targets ≥ 28 px.
 - Loading = skeletons shaped like the content; empty states = icon + one line + one action.
 - Target: WCAG 2.2 AA contrast and full keyboard operability.

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Least-privilege permissions for the Skele window, which loads only the bundled static app. Storage, file saving and app info go through Skele's own commands (src-tauri/src/commands.rs); the page has no general file-system or shell access.",
+  "description": "Least-privilege permissions for the Skele window, which loads only the bundled static app. Storage, file saving and app info go through Skele's own commands (src-tauri/src/commands.rs); the page has no general file-system or shell access. `spotify:` links open the Spotify app.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -10,6 +10,7 @@
     "dialog:allow-confirm",
     "opener:allow-open-url",
     "opener:allow-default-urls",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "spotify:*" }] },
     "process:allow-restart",
     "updater:allow-check",
     "updater:allow-download",

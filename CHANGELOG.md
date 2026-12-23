@@ -6,6 +6,28 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- **Chat**, in a panel on the right (Ctrl/⌘ J): Claude (through Claude Code or an API key), Codex,
+  OpenRouter, Ollama and Grok. Share the open page, stop or retry a reply, and save it as a page.
+- **Music panel** (Ctrl/⌘ Shift M): search Spotify, open playlists and liked songs, pick a track,
+  add it to the queue. Paste any Spotify link to play it without connecting an account.
+
+### Changed
+
+- **New look:** a slim rail of places with a bookmark on the current one, a page list you can put
+  away, and pages as sheets on a desk. Larger text and rows, in Atkinson Hyperlegible Next.
+- **Connecting Spotify** takes two guided steps: Skele copies the redirect URI for you, and pasting
+  the Client ID starts the sign-in.
+- Playing music with no active device starts another one, or opens the Spotify app.
+
+### Fixed
+
+- Spotify's 2026 API changes disabled the playback controls and broke the playlists tab.
+- The open page is highlighted in the page list.
+
 ## [0.3.0] - 2026-12-11
 
 ### Removed

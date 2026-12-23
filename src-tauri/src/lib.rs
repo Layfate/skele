@@ -2,8 +2,10 @@
 //! workspaces stored in SQLite files on disk (see `storage.rs`). Nothing is loaded from the
 //! internet except what the user turns on (Spotify, update checks against GitHub Releases).
 //! Spotify and Gmail sign-in use a loopback redirect on 127.0.0.1 (see `oauth.rs`). On Windows
-//! the Spotify app can also be controlled through the OS media session (see `media.rs`).
+//! the Spotify app can also be controlled through the OS media session (see `media.rs`). The
+//! chat panel can use the user's own Claude Code, Codex and Ollama (see `chat.rs`).
 
+mod chat;
 mod commands;
 mod media;
 mod oauth;
@@ -63,6 +65,7 @@ pub fn run() {
             }
 
             app.manage(storage::Engine::new(location.root.clone()));
+            app.manage(chat::ChatRuns::default());
             create_main_window(app, &location)?;
             app.manage(location);
             Ok(())
@@ -87,6 +90,12 @@ pub fn run() {
             media::media_control,
             media::media_artwork,
             media::media_seek,
+            chat::chat_cli_run,
+            chat::chat_cli_status,
+            chat::chat_codex_models,
+            chat::chat_ollama_models,
+            chat::chat_ollama_run,
+            chat::chat_stop,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Skele");

@@ -39,9 +39,9 @@ export const COLOR_THEMES: ColorTheme[] = [
   {
     id: "skele",
     label: "Skele",
-    description: "Warm bone and cool graphite",
-    light: p("#fcfbf9", "#2b2825", "#ffffff", "#f3f1ee", "#77716b", "#efede9", "#e5e2dd", "#f7f5f2", "#47423d", "#eae7e2", "#5b5bd6"),
-    dark: p("#16171b", "#e9eaee", "#1c1d22", "#222329", "#a2a4ab", "#26272e", "#2a2b31", "#1a1b20", "#babcc3", "#25262d", "#6e6ee0"),
+    description: "White paper on a violet-grey desk",
+    light: p("#ffffff", "#23233a", "#ffffff", "#f3f3f9", "#5f5f7a", "#ebebf5", "#dedeea", "#e9e9f2", "#45455f", "#dcdcea", "#5b5bd6"),
+    dark: p("#1e1e2c", "#e8e8f2", "#252536", "#28283a", "#a4a4bd", "#31314a", "#323243", "#14141f", "#c0c0d4", "#28283b", "#6e6ee0"),
   },
   {
     id: "claude",

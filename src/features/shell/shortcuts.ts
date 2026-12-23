@@ -16,7 +16,9 @@ export type ShortcutAction = { id: string; label: string; default: string };
 /** Global shortcuts. Combos use "mod" for Ctrl (Windows/Linux) or ⌘ (macOS). */
 export const SHORTCUT_ACTIONS: ShortcutAction[] = [
   { id: "palette", label: "Search & command palette", default: "mod+k" },
-  { id: "sidebar", label: "Toggle sidebar", default: "mod+\\" },
+  { id: "sidebar", label: "Show or hide pages", default: "mod+\\" },
+  { id: "chat", label: "Chat", default: "mod+j" },
+  { id: "music", label: "Music", default: "mod+shift+m" },
   { id: "newPage", label: "New page", default: "mod+alt+n" },
   { id: "dailyNote", label: "Today's daily note", default: "mod+shift+d" },
   { id: "graph", label: "Graph view", default: "mod+shift+g" },
@@ -61,6 +63,8 @@ export function useShortcuts() {
     handlers.current = {
       palette: () => useUI.getState().setCommandOpen(!useUI.getState().commandOpen),
       sidebar: () => useUI.getState().toggleSidebar(),
+      chat: () => useUI.getState().togglePanel("chat"),
+      music: () => useUI.getState().togglePanel("music"),
       graph: () => router.push(routes.graph),
       tasks: () => router.push(routes.tasks),
       home: () => router.push(routes.home),

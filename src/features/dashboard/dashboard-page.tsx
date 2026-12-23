@@ -4,7 +4,7 @@ import { routes } from "@/lib/routes";
 import { closestCenter, DndContext, PointerSensor, KeyboardSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
@@ -53,7 +53,7 @@ function greeting() {
 }
 
 export function DashboardPage() {
-  const { workspace, canEdit } = useWorkspaceCtx();
+  const { canEdit } = useWorkspaceCtx();
   const prefs = usePreferences();
   const updatePrefs = useUpdatePreferences();
   const sensors = useSensors(
@@ -89,7 +89,7 @@ export function DashboardPage() {
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-64">
-              <p className="mb-1 text-xs text-muted-foreground">Show widgets — drag cards on the page to reorder.</p>
+              <p className="mb-1 text-xs text-muted-foreground">Choose what to show. Drag a card on the page to move it.</p>
               {order.map((id) => {
                 const isHidden = hidden.includes(id);
                 const W = WIDGETS[id];
@@ -113,22 +113,19 @@ export function DashboardPage() {
         }
       />
       <div className="flex-1 overflow-y-auto px-[clamp(1.25rem,5vw,4rem)] pt-10 pb-16 scrollbar-thin">
-        <div className="mx-auto max-w-5xl">
+        <div className="@container mx-auto max-w-5xl">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <IconTile icon={workspace.icon} name={workspace.name} color={workspace.color} className="size-5 text-[11px]" />
-                {workspace.name} · {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
-              </p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight">
+              <h1 className="text-3xl font-semibold tracking-tight">
                 {greeting()}
                 {firstName && `, ${firstName}`}
               </h1>
+              <p className="mt-1 text-base text-muted-foreground">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
             </div>
             {canEdit && <QuickCreate />}
           </div>
           {!prefs.data ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 @2xl:grid-cols-2">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-56 rounded-xl" />
               ))}
@@ -136,7 +133,7 @@ export function DashboardPage() {
           ) : (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
               <SortableContext items={shown} strategy={rectSortingStrategy}>
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 @2xl:grid-cols-2">
                   {shown.map((id) => (
                     <Widget key={id} id={id}>
                       <WidgetBody id={id} />
@@ -180,14 +177,13 @@ function Widget({ id, children }: { id: DashboardWidgetId; children: ReactNode }
       style={{ transform: CSS.Transform.toString(transform), transition }}
       aria-label={W.title}
       className={cn(
-        "group flex min-h-56 flex-col rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
-        W.wide && "md:col-span-2",
-        isDragging && "z-10 opacity-80 shadow-lg",
+        "group flex min-h-48 flex-col rounded-2xl bg-muted p-2",
+        W.wide && "@2xl:col-span-2",
+        isDragging && "z-10 opacity-80 ring-2 ring-brand",
       )}
     >
-      <header className="flex h-11 items-center gap-2 border-b px-4">
-        <W.icon className="size-4 text-muted-foreground" />
-        <h2 className="text-sm font-medium">{W.title}</h2>
+      <header className="flex h-10 items-center px-2">
+        <h2 className="text-base font-semibold">{W.title}</h2>
         <button
           type="button"
           {...attributes}
@@ -198,7 +194,7 @@ function Widget({ id, children }: { id: DashboardWidgetId; children: ReactNode }
           <GripVertical className="size-4" />
         </button>
       </header>
-      <div className="flex flex-1 flex-col p-2">{children}</div>
+      <div className="flex flex-1 flex-col">{children}</div>
     </section>
   );
 }
@@ -242,29 +238,17 @@ function TasksWidget() {
   const [title, setTitle] = useState("");
   if (!dash.data) return <ListSkeleton />;
   const o = dash.data.overview;
-  const stats = [
-    ["NOT_STARTED", o.NOT_STARTED ?? 0],
-    ["IN_PROGRESS", o.IN_PROGRESS ?? 0],
-    ["ON_HOLD", o.ON_HOLD ?? 0],
-    ["COMPLETED", o.COMPLETED ?? 0],
-  ] as const;
+  const counts = (["NOT_STARTED", "IN_PROGRESS", "ON_HOLD", "COMPLETED"] as const).filter((s) => o[s]).map((s) => `${o[s]} ${STATUS_LABEL[s].toLowerCase()}`);
   return (
-    <div className="grid gap-3 md:grid-cols-[180px_1fr]">
-      <dl className="grid grid-cols-4 gap-2 p-2 md:grid-cols-1">
-        {stats.map(([s, n]) => (
-          <div key={s} className="rounded-lg bg-muted/50 px-3 py-2">
-            <dt className="text-xs text-muted-foreground">{STATUS_LABEL[s]}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{n}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-1 flex-col">
+      {counts.length > 0 && <p className="px-2 pb-1 text-muted-foreground">{counts.join(", ")}</p>}
+      <div className="flex min-w-0 flex-1 flex-col">
         {dash.data.myTasks.length === 0 ? (
-          <Empty>Nothing assigned to you. Enjoy the calm.</Empty>
+          <Empty>Nothing on your list. Add a task below.</Empty>
         ) : (
           <ul>
             {dash.data.myTasks.map((t) => (
-              <li key={t.id} className="flex h-9 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent/50">
+              <li key={t.id} className="flex h-9 items-center gap-1.5 rounded-md px-1.5 hover:bg-accent">
                 <StatusPicker value={t.status} disabled={!canEdit} onChange={(status) => update.mutate({ id: t.id, status })} />
                 <PriorityIcon priority={t.priority} />
                 <Link href={routes.task(t.id)} className="min-w-0 flex-1 truncate text-sm hover:underline">
@@ -310,10 +294,10 @@ function RecentWidget() {
     <ul>
       {recent.data.slice(0, 7).map((p) => (
         <li key={p.id}>
-          <Link href={routes.page(p.id)} className="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent/50">
+          <Link href={routes.page(p.id)} className="flex h-9 items-center gap-2.5 rounded-lg px-2 hover:bg-accent">
             <PageIcon icon={p.icon} kind={p.kind} className="size-4 text-[15px]" />
             <span className="min-w-0 flex-1 truncate">{p.title || "Untitled"}</span>
-            <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(p.visitedAt), { addSuffix: true })}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{formatDistanceToNowStrict(new Date(p.visitedAt), { addSuffix: true })}</span>
           </Link>
         </li>
       ))}
@@ -332,7 +316,7 @@ function FavoritesWidget() {
     <ul>
       {favs.map((p) => (
         <li key={p.id}>
-          <Link href={routes.page(p.id)} className="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent/50">
+          <Link href={routes.page(p.id)} className="flex h-9 items-center gap-2.5 rounded-lg px-2 hover:bg-accent">
             <PageIcon icon={p.icon} kind={p.kind} className="size-4 text-[15px]" />
             <span className="truncate">{p.title || "Untitled"}</span>
           </Link>
@@ -351,7 +335,7 @@ function DeadlinesWidget() {
     <ul>
       {dash.data.deadlines.map((t) => (
         <li key={t.id}>
-          <Link href={routes.task(t.id)} className="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent/50">
+          <Link href={routes.task(t.id)} className="flex h-9 items-center gap-2.5 rounded-lg px-2 hover:bg-accent">
             <DueBadge due={t.dueDate} className="w-20 shrink-0" />
             <span className="min-w-0 flex-1 truncate">{t.title}</span>
             {t.assignee && <span className="truncate text-xs text-muted-foreground">{t.assignee.split(" ")[0]}</span>}
@@ -380,7 +364,7 @@ function ProjectsWidget() {
     <ul className="space-y-1">
       {dash.data.projects.map((p) => (
         <li key={p.id}>
-          <Link href={routes.project(p.id)} className="block rounded-md px-2 py-1.5 hover:bg-accent/50">
+          <Link href={routes.project(p.id)} className="block rounded-md px-2 py-1.5 hover:bg-accent">
             <span className="mb-1 flex items-center gap-2 text-sm">
               <IconTile icon={p.icon} name={p.name} color={p.color} className="size-5 text-[11px]" />
               <span className="truncate">{p.name}</span>
@@ -412,7 +396,7 @@ function QuickNoteEditor({ workspaceId, initial }: { workspaceId: string; initia
         value={text}
         maxLength={20_000}
         aria-label="Quick note"
-        placeholder="Jot something down — it saves automatically."
+        placeholder="Jot something down. It saves by itself."
         onChange={(e) => {
           setText(e.target.value);
           setStatus("saving");

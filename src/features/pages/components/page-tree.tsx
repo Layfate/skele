@@ -14,7 +14,6 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { memo, useMemo, useRef, useState } from "react";
 import { ChevronRight, MoreHorizontal, Plus } from "lucide-react";
 import { PageIcon } from "@/components/common";
@@ -22,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useUI } from "@/stores/ui";
 import { useWorkspaceCtx } from "@/features/shell/workspace-context";
 import { descendantIds, useCreatePage, useMovePage, useUpdatePage, type PageListItem } from "../hooks";
+import { useOpenPageId } from "../use-open-page";
 import { PageActionsMenu } from "./page-actions-menu";
 
 type DropPosition = "before" | "after" | "inside";
@@ -143,7 +143,7 @@ export function PageTree({
       <DragOverlay dropAnimation={null}>
         {dragging && (
           <div className="flex h-7 max-w-56 items-center gap-2 rounded-md border bg-popover px-2 text-sm shadow-lg">
-            <PageIcon icon={dragging.icon} kind={dragging.kind} className="size-4 text-[15px]" />
+            <PageIcon icon={dragging.icon} kind={dragging.kind} className="size-4.5 text-base" />
             <span className="truncate">{dragging.title || "Untitled"}</span>
           </div>
         )}
@@ -170,7 +170,6 @@ const TreeNode = memo(function TreeNode({
   draggable: boolean;
 }) {
   const { workspaceId, canEdit } = useWorkspaceCtx();
-  const pathname = usePathname();
   const expandedKey = idPrefix === "tree" ? page.id : `${idPrefix}:${page.id}`;
   const expanded = useUI((s) => !!s.expanded[expandedKey]);
   const setExpanded = useUI((s) => s.setExpanded);
@@ -180,7 +179,7 @@ const TreeNode = memo(function TreeNode({
   const [menuOpen, setMenuOpen] = useState(false);
   const children = tree.byParent.get(page.id) ?? [];
   const href = routes.page(page.id);
-  const active = pathname === href;
+  const active = useOpenPageId() === page.id;
 
   const dndId = `${idPrefix}:${page.id}`;
   const drag = useDraggable({ id: dndId, disabled: !draggable || renaming });
@@ -204,7 +203,7 @@ const TreeNode = memo(function TreeNode({
         role="presentation"
         tabIndex={-1}
         className={cn(
-          "group/row relative flex h-7 items-center gap-1 rounded-md pr-1 text-sidebar-foreground transition-colors",
+          "group/row relative flex h-9 items-center gap-1 rounded-lg pr-1.5 text-sidebar-foreground transition-colors",
           "hover:bg-sidebar-accent",
           (active || menuOpen) && "bg-sidebar-accent text-sidebar-accent-foreground",
           active && "font-medium",
@@ -243,7 +242,7 @@ const TreeNode = memo(function TreeNode({
         ) : (
           <Link
             href={href}
-            className="flex min-w-0 flex-1 items-center gap-1.5 py-1 outline-none focus-visible:underline"
+            className="flex min-w-0 flex-1 items-center gap-2 py-1.5 outline-none focus-visible:underline"
             draggable={false}
             onDoubleClick={(e) => {
               if (!canEdit) return;
@@ -251,7 +250,7 @@ const TreeNode = memo(function TreeNode({
               setRenaming(true);
             }}
           >
-            <PageIcon icon={page.icon} kind={page.kind} className="size-4 text-[15px]" />
+            <PageIcon icon={page.icon} kind={page.kind} className="size-4.5 text-base" />
             <span className="truncate">{page.title || "Untitled"}</span>
           </Link>
         )}
@@ -270,7 +269,7 @@ const TreeNode = memo(function TreeNode({
               <button
                 type="button"
                 aria-label="Page actions"
-                className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
               >
                 <MoreHorizontal className="size-3.5" />
               </button>
@@ -280,7 +279,7 @@ const TreeNode = memo(function TreeNode({
                 type="button"
                 aria-label="Add a page inside"
                 onClick={addChild}
-                className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
               >
                 <Plus className="size-3.5" />
               </button>
@@ -304,7 +303,7 @@ const TreeNode = memo(function TreeNode({
               />
             ))
           ) : (
-            <li className="flex h-7 items-center text-[13px] text-muted-foreground/80" style={{ paddingLeft: 30 + depth * 14 }}>
+            <li className="flex h-8 items-center text-xs text-muted-foreground/80" style={{ paddingLeft: 30 + depth * 14 }}>
               No pages inside
             </li>
           )}

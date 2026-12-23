@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { colorThemeCss } from "@/lib/themes";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+// Drawn by the Braille Institute so letters are easy to tell apart: comfortable for long reading.
+const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"], display: "swap" });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcfbf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#16171b" },
+    { media: "(prefers-color-scheme: light)", color: "#e9e9f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#14141f" },
   ],
 };
 
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-accent="indigo"
       data-color-theme="skele"
       data-font-size="default"
-      className={`${inter.variable} ${jetbrains.variable} h-full`}
+      className={`${atkinson.variable} ${jetbrains.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

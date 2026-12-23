@@ -4,8 +4,21 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { appMeta } from "@/data/registry";
-import { spotify, SpotifyError } from "./api";
-import { getClientId, isConnected } from "./auth";
+import { spotify, SpotifyError, type SpotifyMe } from "./api";
+import {
+  beginConnect,
+  cancelConnect,
+  disconnect,
+  errorText,
+  getClientId,
+  hasScope,
+  isConnected,
+  KEY_FREE,
+  setClientId,
+  SpotifyAuthError,
+  type DesktopSignIn,
+} from "./auth";
+import { savedLinks } from "./links";
 import { localArtwork, localControl, localControlSupported, localSeek, localSession, type LocalAction, type LocalSession } from "./local";
 
 export type PlayerDisplay = "sidebar" | "floating" | "off";
@@ -16,6 +29,9 @@ export const spotifyKeys = {
   devices: ["spotify", "devices"] as const,
   playlists: ["spotify", "playlists"] as const,
   recent: ["spotify", "recent"] as const,
+  liked: ["spotify", "liked"] as const,
+  links: ["spotify-links"] as const,
+  free: ["spotify", "free"] as const,
   display: ["spotify", "display"] as const,
   localSupported: ["spotify", "local", "supported"] as const,
   local: ["spotify", "local", "session"] as const,
@@ -24,7 +40,7 @@ export const spotifyKeys = {
 export function useSpotifyStatus() {
   return useQuery({
     queryKey: spotifyKeys.status,
-    queryFn: async () => ({ connected: await isConnected(), clientId: await getClientId() }),
+    queryFn: async () => ({ connected: await isConnected(), clientId: await getClientId(), canReadLiked: await hasScope("user-library-read") }),
     staleTime: Infinity,
   });
 }
@@ -55,6 +71,56 @@ export function useSpotifyMe(enabled: boolean) {
   return useQuery({ queryKey: spotifyKeys.me, queryFn: spotify.me, enabled, staleTime: 10 * 60_000, retry: false });
 }
 
+/**
+ * Whether this account can't control playback. Spotify used to say so in the profile
+ * (`product`); newer apps only find out when a command is refused, so that is remembered.
+ */
+export function useIsFree(me: SpotifyMe | null | undefined) {
+  const refused = useQuery({ queryKey: spotifyKeys.free, queryFn: async () => !!(await appMeta.get<boolean>(KEY_FREE)), staleTime: Infinity });
+  return me?.product ? me.product !== "premium" : !!refused.data;
+}
+
+/** Links saved to play without an account. */
+export const useSavedLinks = () => useQuery({ queryKey: spotifyKeys.links, queryFn: savedLinks, staleTime: Infinity });
+
+/** Signing in to Spotify, with what to show while the browser is open. */
+export function useSpotifyConnect() {
+  const qc = useQueryClient();
+  const [connecting, setConnecting] = useState(false);
+  const [signIn, setSignIn] = useState<DesktopSignIn | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  /** Pass a Client ID to save it first. */
+  const start = async (clientId?: string) => {
+    setConnecting(true);
+    setError(null);
+    try {
+      if (clientId) {
+        await setClientId(clientId);
+        await qc.invalidateQueries({ queryKey: spotifyKeys.status });
+      }
+      // In a browser this leaves the page; it comes back signed in.
+      if ((await beginConnect({ onWaiting: setSignIn })) === "redirected") return;
+      await qc.invalidateQueries({ queryKey: ["spotify"] });
+      toast.success("Spotify connected");
+    } catch (e) {
+      if (!(e instanceof SpotifyAuthError && e.code === "cancelled")) setError(errorText(e, "Couldn't start the Spotify sign-in. Try again."));
+    }
+    setConnecting(false);
+    setSignIn(null);
+  };
+  return { connecting, signIn, error, start, cancel: () => void cancelConnect() };
+}
+
+export function useSpotifyDisconnect() {
+  const qc = useQueryClient();
+  return async () => {
+    await disconnect();
+    qc.removeQueries({ queryKey: ["spotify"] });
+    qc.invalidateQueries({ queryKey: spotifyKeys.status });
+    toast.success("Spotify disconnected");
+  };
+}
+
 /** Current playback, polled while the window is visible (Spotify has no push API for the web). */
 export function usePlayback(enabled: boolean) {
   const visible = useVisible();
@@ -83,6 +149,10 @@ export function useSpotifyAction() {
     },
     onError: (e) => {
       if (e instanceof SpotifyError && e.kind === "not-connected") qc.invalidateQueries({ queryKey: spotifyKeys.status });
+      if (e instanceof SpotifyError && e.kind === "premium") {
+        qc.setQueryData(spotifyKeys.free, true);
+        void appMeta.set(KEY_FREE, true);
+      }
       toast.error(e instanceof Error ? e.message : "Spotify request failed");
     },
   });

@@ -129,7 +129,12 @@ try {
   problems.push(`failed: ${e instanceof Error ? e.stack : e}`);
 } finally {
   if (app) await quit(app);
-  rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  // WebView2 can hold its files for a while after the app is gone. A leftover temp folder isn't a failure.
+  try {
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  } catch (e) {
+    console.warn(`Couldn't delete ${dataDir}: ${e.message}`);
+  }
 }
 
 if (problems.length) {

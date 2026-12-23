@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, ChevronsUpDown, DatabaseBackup, Plus, Settings, Upload } from "lucide-react";
+import { Check, DatabaseBackup, Plus, Settings, Upload } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,14 +33,14 @@ export function WorkspaceSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent"
+            aria-label={`Workspace: ${workspace.name}`}
+            title={workspace.name}
+            className="flex size-12 shrink-0 items-center justify-center rounded-2xl hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent"
           >
-            <IconTile icon={workspace.icon} name={workspace.name} color={workspace.color} />
-            <span className="truncate font-medium text-foreground">{workspace.name}</span>
-            <ChevronsUpDown className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+            <IconTile icon={workspace.icon} name={workspace.name} color={workspace.color} className="size-9 rounded-xl text-lg" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
+        <DropdownMenuContent side="right" align="start" className="w-64">
           <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Workspaces on this device</DropdownMenuLabel>
           {workspaces?.map((ws) => (
             <DropdownMenuItem

@@ -56,7 +56,7 @@ const RECENT = [
   track("t4", "Golden Hour Drive", "Sunday Arcade", "Golden Hour", "sun", 199_000),
   track("t5", "Margins", "The Calm Machines", "Quiet Hours", "slow", 176_000),
 ];
-const playlist = (id, name, cov, total) => ({ id, name, uri: `spotify:playlist:${id}`, images: images(cov), tracks: { total }, owner: { display_name: "Alex" } });
+const playlist = (id, name, cov, total) => ({ id, name, uri: `spotify:playlist:${id}`, images: images(cov), items: { total }, owner: { display_name: "Alex" } });
 const PLAYLISTS = [
   playlist("p1", "Focus Flow", "focus", 64),
   playlist("p2", "Morning Pages", "pages", 38),
@@ -86,7 +86,7 @@ async function simulateSpotify(context) {
   await context.route("https://api.spotify.com/v1/**", (route) => {
     const { pathname } = new URL(route.request().url());
     const json = {
-      "/v1/me": { display_name: "Alex", product: "premium", country: "US" },
+      "/v1/me": { display_name: "Alex" },
       "/v1/me/player": { is_playing: true, progress_ms: 83_000, item: NOW, device: DEVICES[0], currently_playing_type: "track" },
       "/v1/me/player/devices": { devices: DEVICES },
       "/v1/me/playlists": { items: PLAYLISTS },
@@ -155,9 +155,7 @@ try {
     // Connect Spotify (simulated) through the normal settings flow.
     await page.goto(`${BASE}/settings/?tab=integrations`);
     await page.locator("#spotify-client").fill("0123456789abcdef0123456789abcdef");
-    await page.locator("form", { has: page.locator("#spotify-client") }).getByRole("button", { name: "Save" }).click();
-    await page.getByRole("button", { name: "Connect Spotify" }).click();
-    await page.getByText("Premium — full playback control.").waitFor({ timeout: 30_000 });
+    await page.getByText("Connected as Alex").waitFor({ timeout: 30_000 });
     await sidebar.getByRole("region", { name: "Spotify" }).getByText("Slow Mornings").waitFor();
 
     // Use the workspace a little so Home's "Recently visited" and "Favorites" have content.
@@ -177,11 +175,11 @@ try {
     await sidebar.getByRole("region", { name: "Spotify" }).getByText("Slow Mornings").waitFor();
     await shot("home");
 
-    // The expanded Spotify player over Home
-    await sidebar.getByRole("region", { name: "Spotify" }).getByRole("button", { name: "More" }).click();
+    // The Music panel beside Home
+    await sidebar.getByRole("button", { name: "Music", exact: true }).click();
     await page.getByText("Focus Flow").first().waitFor();
     await shot("spotify");
-    await page.getByRole("button", { name: "Minimise player" }).click();
+    await page.getByRole("button", { name: "Close panel" }).click();
     await page.getByText("Focus Flow").first().waitFor({ state: "hidden" });
 
     // A note with the details panel (outline, backlinks, tags)

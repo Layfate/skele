@@ -61,7 +61,12 @@ const crashed = exited ?? null;
 if (!crashed) child.kill();
 await new Promise((r) => setTimeout(r, 1500));
 
-if (!fixedDir) rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+// WebView2 can hold its files for a while after the app is gone. A leftover temp folder isn't a failure.
+try {
+  if (!fixedDir) rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+} catch (e) {
+  console.warn(`Couldn't delete ${dataDir}: ${e.message}`);
+}
 
 if (ok && !crashed) {
   console.log(`✓ Skele started and opened its database (${expected.map((p) => path.basename(p)).join(", ")})`);

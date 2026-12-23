@@ -1,14 +1,22 @@
 # Spotify integration (optional)
 
-Skele can show what's playing and control playback on your Spotify devices. It uses the
+Open **Music** in the bottom left (Ctrl/⌘ Shift M).
+
+**Without connecting:** paste a link to any song, album or playlist. It plays in Spotify's own
+embedded player and is kept in a list for next time. Spotify may only play short
+previews there; connect your account for full songs.
+
+**Connected:** search, open your playlists and liked songs, pick a track, queue it, and control
+playback on your Spotify devices. This uses the
 Spotify Web API with **OAuth 2.0 Authorization Code + PKCE**, so there's no client secret and no
 server. Each person uses their own Spotify app (client ID).
 
 ## Set up
 
-1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), create an
-   app, and select **Web API**.
-2. Add the **redirect URI** exactly as Skele shows it in **Settings → Integrations**:
+The Music panel walks you through this (so does **Settings → Integrations**).
+
+1. Click **Copy it and open Spotify**. Create an app there with any name, and select **Web API**.
+2. Paste the **redirect URI**, which Skele just copied for you:
 
    - **Desktop app:** `http://127.0.0.1/callback`, with no port. Spotify then accepts
      whichever local port Skele listens on (it uses 43827, or a free port if something else
@@ -18,7 +26,7 @@ server. Each person uses their own Spotify app (client ID).
      rejects `localhost`, so open Skele at `127.0.0.1`.
    - **Browser, hosted:** HTTPS, for example
      `https://notes.example.com/integrations/spotify/callback/`.
-3. Copy the app's **Client ID** into Settings → Integrations, then click **Connect Spotify**.
+3. Copy the app's **Client ID** into Skele. Sign-in starts by itself.
 4. While your Spotify app is in development mode, add your Spotify account under
    **User Management** in the dashboard (up to 5 accounts).
 
@@ -31,26 +39,32 @@ server. Each person uses their own Spotify app (client ID).
 
 Scopes requested: `user-read-playback-state`, `user-modify-playback-state`,
 `user-read-currently-playing`, `user-read-recently-played`, `playlist-read-private`,
-`playlist-read-collaborative`.
+`playlist-read-collaborative`, `user-library-read` (liked songs). If you connected before liked
+songs were added, Skele asks you to connect again when you open them.
+
+Whoever hosts or builds Skele can set `NEXT_PUBLIC_SPOTIFY_CLIENT_ID`; connecting is then one click.
 
 ## What works
 
-- Sidebar mini player, floating player, and an expanded player with playlists, search, recently
-  played, and a device picker
+- Search, playlists, liked songs, recently played, the queue, a device picker, and a small player
+  under your pages or in the corner
+- Picking a song inside a playlist keeps the rest of the playlist playing after it
 - Play/pause, next/previous, seek, volume and switching devices. These **need Spotify Premium**,
-  which is a Spotify rule. Free accounts can see what's playing.
+  which is a Spotify rule. For Free accounts, picks play in
+  Spotify's embedded player instead.
 - **Seeking**: click or drag the progress bar (a bubble shows the time under the pointer), or
   focus it and use ← → (5 s; Shift for 15 s), Home and End.
 - **Free accounts on Windows** (desktop app): play, pause, skip and seek in the Spotify app on
   this computer through Windows' media controls, no Premium or connection needed.
-- Spotify must be open on some device (phone, desktop or web player). Skele tells you when no
-  device is active.
+- If nothing is active, Skele starts on another open device. The desktop app opens Spotify on this
+  computer if there is none.
 
 ## Privacy
 
 - Tokens are stored only in the local app registry (IndexedDB). They're never included in
   backups or exports.
-- Skele talks to `accounts.spotify.com` and `api.spotify.com` only after you connect.
+- Skele talks to `accounts.spotify.com` and `api.spotify.com` only after you connect, and to
+  `open.spotify.com` only when you play a link or a Free account's pick.
 - **Disconnect** removes the tokens. You can also revoke access at
   <https://www.spotify.com/account/apps/>.
 
@@ -60,6 +74,7 @@ Scopes requested: `user-read-playback-state`, `user-modify-playback-state`,
   until the redirect arrives (or 5 minutes pass, or you click Cancel), then finishes the PKCE
   exchange itself. If the browser doesn't open, **Copy sign-in link** and paste it into any
   browser on the same computer.
+- Playlist contents are up to Spotify: some playlists can be played but not listed.
 - The desktop sign-in was verified with a live Spotify account on Windows (November 2026).
   Playback control hasn't been verified live yet. The PKCE flow, token refresh and error
   handling are covered by unit tests with mocked responses (`tests/unit/spotify.test.ts`).

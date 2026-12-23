@@ -46,7 +46,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <TooltipProvider delayDuration={400}>
           {children}
           <UpdateWatcher />
-          <Toaster position="bottom-right" />
+          <Toaster position="bottom-center" />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

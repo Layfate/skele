@@ -13,7 +13,7 @@
 </h1>
 
 <p align="center">
-  Free and open source. No account, no cloud, no AI, no telemetry: everything you write stays on your device.
+  Free and open source. No account, no cloud, no telemetry: everything you write stays on your device.
 </p>
 
 <p align="center">
@@ -78,9 +78,12 @@ a workspace**, **open a `.skele` backup** or **import Markdown notes** (an Obsid
   reply all and forward; save an email as a page. HTML mail opens in a sandboxed view with
   remote images held back until you ask (your own Google Cloud client, straight from your
   device; see [docs/GMAIL.md](docs/GMAIL.md))
-- **Optional Spotify:** a now-playing card in the sidebar and an expanded player with
-  playlists, search, recent tracks, devices and a seekable timeline (your own Spotify app,
-  PKCE, no secrets). On Windows, Spotify Free works too: Skele controls the Spotify app through
+- **Optional chat:** a panel on the right that talks to Claude (your Claude Code sign-in or an
+  API key), Codex (your ChatGPT sign-in), OpenRouter, Ollama or Grok. Share the page you have
+  open, and save replies as pages. See [docs/CHAT.md](docs/CHAT.md)
+- **Optional Spotify:** pick music without leaving Skele. Search, open your playlists and liked
+  songs, queue tracks and switch devices (your own Spotify app, PKCE, no secrets), or paste any
+  Spotify link to play it with no sign-in at all. On Windows, Spotify Free works too: Skele controls the Spotify app through
   Windows' media controls, no sign-in needed
 - **Desktop app:** native window, menus and file dialogs, workspaces stored as SQLite files,
   a portable mode, and optional signed in-app updates
@@ -108,7 +111,7 @@ a workspace**, **open a `.skele` backup** or **import Markdown notes** (an Obsid
   <img src="docs/screenshots/database.png" alt="The Content calendar database in table view with status, date and channel columns" width="100%">
 </picture>
 
-**Spotify** (optional): what's playing in the sidebar, plus playlists, recent tracks and devices
+**Spotify** (optional): search, playlists, liked songs and what's playing, beside your page
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/spotify-dark.png">
@@ -204,13 +207,16 @@ works offline as a PWA.
 
 ## Privacy
 
-Skele has no account, no analytics and no telemetry, and since 0.3.0 no AI features. The app
+Skele has no account, no analytics and no telemetry. The app
 only goes online when you ask it to:
 
 - **Update checks** (desktop): once a day to GitHub Releases. Turn them off in
   **Settings → Desktop app**.
 - **Gmail and Spotify**, if you connect them: straight from your device to Google or Spotify
   with your own developer app. Nothing passes through a Skele server, because there isn't one.
+- **Spotify links** you paste, which play in Spotify's own embedded player.
+- **Chat**, once you connect an assistant: your messages, and the pages you share with them, go
+  straight to the one you picked. Ollama stays on your computer.
 
 The desktop app's content security policy allows no other hosts.
 

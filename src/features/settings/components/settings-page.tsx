@@ -2,14 +2,14 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSyncExternalStore, type ReactNode } from "react";
-import { Building2, DatabaseBackup, HardDrive, Keyboard, Monitor, Palette, Plug, ShieldCheck, SpellCheck, type LucideIcon } from "lucide-react";
+import { Building2, DatabaseBackup, HardDrive, Keyboard, MessageCircle, Monitor, Palette, Plug, ShieldCheck, SpellCheck, type LucideIcon } from "lucide-react";
 import { isDesktop } from "@/lib/desktop";
 import { DesktopSection } from "@/features/desktop/desktop-section";
 import { cn } from "@/lib/utils";
 import { Topbar } from "@/features/shell/topbar";
 import { AppearanceSection, ShortcutsSection } from "./preference-sections";
 import { BackupSection, PrivacySection, StorageSection, WorkspaceSection } from "./workspace-sections";
-import { IntegrationsSection } from "./integrations-section";
+import { ChatSection, IntegrationsSection } from "./integrations-section";
 import { WritingSection } from "./writing-section";
 
 type Section = { id: string; label: string; icon: LucideIcon; group: string; render: () => ReactNode; desktopOnly?: boolean };
@@ -21,6 +21,7 @@ const ALL_SECTIONS: Section[] = [
   { id: "appearance", label: "Appearance", icon: Palette, group: "App", render: () => <AppearanceSection /> },
   { id: "writing", label: "Writing", icon: SpellCheck, group: "App", render: () => <WritingSection /> },
   { id: "shortcuts", label: "Keyboard shortcuts", icon: Keyboard, group: "App", render: () => <ShortcutsSection /> },
+  { id: "chat", label: "Chat", icon: MessageCircle, group: "App", render: () => <ChatSection /> },
   { id: "integrations", label: "Integrations", icon: Plug, group: "App", render: () => <IntegrationsSection /> },
   { id: "desktop", label: "Desktop app", icon: Monitor, group: "App", render: () => <DesktopSection />, desktopOnly: true },
   { id: "privacy", label: "Privacy", icon: ShieldCheck, group: "App", render: () => <PrivacySection /> },
@@ -46,7 +47,7 @@ export function SettingsPage() {
           <div className="flex gap-1 overflow-x-auto md:flex-col md:gap-4">
             {groups.map((g) => (
               <div key={g} className="flex gap-1 md:flex-col md:gap-px">
-                <p className="hidden px-2 pb-1 text-[11.5px] font-medium tracking-wide text-muted-foreground uppercase md:block">{g}</p>
+                <p className="hidden px-2 pb-1 text-xs font-medium text-muted-foreground md:block">{g}</p>
                 {SECTIONS.filter((s) => s.group === g).map((s) => (
                   <button
                     key={s.id}

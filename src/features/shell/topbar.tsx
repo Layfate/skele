@@ -2,50 +2,32 @@
 
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { ChevronsRight, Menu } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Kbd, PageIcon, modKey } from "@/components/common";
+import { Menu, MessageCircle } from "lucide-react";
+import { PageIcon, modKey } from "@/components/common";
 import { cn } from "@/lib/utils";
 import { useUI } from "@/stores/ui";
 
 export type Crumb = { label: string; href?: string; icon?: string | null; kind?: "DOCUMENT" | "DATABASE" };
 
-/** Minimal top bar: sidebar toggle (when hidden), breadcrumbs, and contextual actions. */
+/** Top of every page: where you are, what you can do here, and the chat button. */
 export function Topbar({ crumbs, actions, className }: { crumbs: Crumb[]; actions?: ReactNode; className?: string }) {
-  const collapsed = useUI((s) => s.sidebarCollapsed);
-  const toggle = useUI((s) => s.toggleSidebar);
+  const panel = useUI((s) => s.panel);
+  const togglePanel = useUI((s) => s.togglePanel);
   const openMobile = useUI((s) => s.setMobileSidebarOpen);
 
   // Long paths collapse the middle into an ellipsis.
   const shown: (Crumb | "…")[] = crumbs.length > 4 ? [crumbs[0], "…", ...crumbs.slice(-2)] : crumbs;
 
   return (
-    <header className={cn("flex h-11 shrink-0 items-center gap-1 px-3", className)}>
+    <header className={cn("flex h-13 shrink-0 items-center gap-1 px-3", className)}>
       <button
         type="button"
-        aria-label="Open sidebar"
+        aria-label="Open menu"
         onClick={() => openMobile(true)}
-        className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent md:hidden"
+        className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent md:hidden"
       >
-        <Menu className="size-4" />
+        <Menu className="size-5" />
       </button>
-      {collapsed && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label="Expand sidebar"
-              onClick={toggle}
-              className="hidden size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent md:flex"
-            >
-              <ChevronsRight className="size-4" />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            Expand sidebar <Kbd className="ml-1">{modKey()} \</Kbd>
-          </TooltipContent>
-        </Tooltip>
-      )}
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center">
         <ol className="flex min-w-0 items-center gap-0.5 text-sm">
           {shown.map((c, i) => (
@@ -74,6 +56,20 @@ export function Topbar({ crumbs, actions, className }: { crumbs: Crumb[]; action
         </ol>
       </nav>
       {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
+      <button
+        type="button"
+        aria-pressed={panel === "chat"}
+        aria-label="Chat"
+        title={`Chat (${modKey()} J)`}
+        onClick={() => togglePanel("chat")}
+        className={cn(
+          "flex h-9 shrink-0 items-center gap-2 rounded-xl px-2.5 text-muted-foreground hover:bg-accent hover:text-foreground",
+          panel === "chat" && "bg-brand-soft text-foreground",
+        )}
+      >
+        <MessageCircle className="size-4.5" strokeWidth={1.75} />
+        <span className="hidden lg:inline">Chat</span>
+      </button>
     </header>
   );
 }

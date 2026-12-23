@@ -13,6 +13,7 @@ export const SPOTIFY_SCOPES = [
   "user-read-recently-played",
   "playlist-read-private",
   "playlist-read-collaborative",
+  "user-library-read",
 ];
 
 const AUTHORIZE_URL = "https://accounts.spotify.com/authorize";
@@ -20,6 +21,8 @@ export const TOKEN_URL = "https://accounts.spotify.com/api/token";
 const KEY_TOKENS = "spotify:tokens";
 const KEY_CLIENT = "spotify:clientId";
 const KEY_PENDING = "skele-spotify-pkce";
+/** Set once Spotify refuses a playback command because the account isn't Premium. */
+export const KEY_FREE = "spotify:free";
 
 export type SpotifyTokens = { accessToken: string; refreshToken: string; expiresAt: number; scope: string };
 
@@ -91,7 +94,7 @@ export async function getClientId(): Promise<string> {
 
 export async function setClientId(id: string) {
   const clean = id.trim();
-  if (clean && !/^[0-9a-f]{32}$/i.test(clean)) throw new Error("A Spotify Client ID is 32 hexadecimal characters.");
+  if (clean && !isClientId(clean)) throw new Error("A Spotify Client ID is 32 hexadecimal characters.");
   if (clean) await appMeta.set(KEY_CLIENT, clean);
   else await appMeta.delete(KEY_CLIENT);
 }
@@ -148,7 +151,7 @@ function savePending(p: Pending) {
  */
 export async function beginConnect(opts: { onWaiting?: (signIn: DesktopSignIn) => void } = {}): Promise<"redirected" | "connected"> {
   const clientId = await getClientId();
-  if (!clientId) throw new SpotifyAuthError("no-client-id", "Add your Spotify Client ID under “Set up” first.");
+  if (!clientId) throw new SpotifyAuthError("no-client-id", "Add your Spotify Client ID first.");
   const problem = originProblem();
   if (problem) throw new SpotifyAuthError("origin", problem);
   const verifier = randomVerifier();
@@ -280,6 +283,8 @@ export async function completeConnect(search: string): Promise<string> {
     code_verifier: pending.verifier,
   });
   await appMeta.set(KEY_TOKENS, tokens);
+  // A new sign-in may be another account: find out again whether it can control playback.
+  await appMeta.delete(KEY_FREE);
   return pending.returnTo || "/settings?tab=integrations";
 }
 
@@ -313,10 +318,19 @@ export async function accessToken(force = false): Promise<string | null> {
   return (await refreshing)?.accessToken ?? null;
 }
 
+/** Whether the sign-in included a permission (older sign-ins lack ones added since). */
+export async function hasScope(scope: string) {
+  return !!(await appMeta.get<SpotifyTokens>(KEY_TOKENS))?.scope.split(" ").includes(scope);
+}
+
+/** Is this a Spotify Client ID? */
+export const isClientId = (id: string) => /^[0-9a-f]{32}$/i.test(id.trim());
+
 export async function isConnected() {
   return !!(await appMeta.get<SpotifyTokens>(KEY_TOKENS));
 }
 
 export async function disconnect() {
   await appMeta.delete(KEY_TOKENS);
+  await appMeta.delete(KEY_FREE);
 }

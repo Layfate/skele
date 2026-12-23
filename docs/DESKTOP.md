@@ -108,10 +108,12 @@ backup → Import) in the other.
   commands (storage, save via a dialog the user confirms, app info, opening the data folder)
   plus the plugin permissions in `src-tauri/capabilities/`: dialogs, opening http(s) links,
   restart, and the updater.
+- The chat commands (`src-tauri/src/chat.rs`) can start only Claude Code and Codex, with fixed
+  arguments and no tools, and talk only to the Ollama address in Settings.
 - Storage commands validate table, field and file names. Attachment keys can't contain path
   separators, so nothing can be written outside the data folder.
 - A Content Security Policy limits the page to its own bundled scripts. Network access is
-  limited to Spotify's API; update checks go through the updater plugin in Rust, not the page.
+  limited to the optional integrations (Spotify, Gmail, and the chat providers' APIs); update checks go through the updater plugin in Rust, not the page.
 - Updates must be signed with Skele's updater key (minisign). The public key is in
   `tauri.conf.json`; an update with a bad signature is rejected.
 

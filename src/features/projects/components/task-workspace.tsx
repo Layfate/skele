@@ -386,7 +386,7 @@ export function TaskRow({
         }
       }}
       className={cn(
-        "group flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md px-1.5 select-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none",
+        "group @container flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md px-1.5 select-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none",
         selected && "bg-brand-soft hover:bg-brand-soft",
       )}
     >
@@ -414,11 +414,11 @@ export function TaskRow({
         {task.title}
       </span>
       {task._count.subtasks > 0 && <span className="text-xs text-muted-foreground">{task._count.subtasks} sub</span>}
-      <span className="hidden items-center gap-1 md:flex">
+      <span className="hidden items-center gap-1 @lg:flex">
         <LabelChips labels={task.labels} />
       </span>
       {showProject && task.project && (
-        <span className="hidden max-w-36 items-center gap-1.5 truncate text-xs text-muted-foreground sm:flex">
+        <span className="hidden max-w-36 items-center gap-1.5 truncate text-xs text-muted-foreground @2xl:flex">
           {task.project.icon ?? <ColorDot color={task.project.color} />}
           <span className="truncate">{task.project.name}</span>
         </span>

@@ -1,31 +1,13 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ExternalLink,
-  ListMusic,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  Pause,
-  Play,
-  Search,
-  SkipBack,
-  SkipForward,
-  Speaker,
-  Volume2,
-  History,
-} from "lucide-react";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
-import { routes } from "@/lib/routes";
+import { Loader2, Maximize2, Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUI } from "@/stores/ui";
 import { pickImage, spotify, SpotifyError } from "../api";
+import { playAnywhere } from "../play";
 import {
-  spotifyKeys,
+  useIsFree,
   useLocalAction,
   useLocalArtwork,
   useLocalSeek,
@@ -53,7 +35,7 @@ const fmt = (ms: number | null | undefined) => {
 };
 
 /** Buttons never take focus from the editor, so music control doesn't interrupt typing. */
-function Ctl({ label, onClick, disabled, children, big }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode; big?: boolean }) {
+export function Ctl({ label, onClick, disabled, children, big }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode; big?: boolean }) {
   return (
     <button
       type="button"
@@ -73,7 +55,7 @@ function Ctl({ label, onClick, disabled, children, big }: { label: string; onCli
 }
 
 /** Interpolates progress between polls so the bar moves smoothly. */
-function useProgress(t: Track | null) {
+export function useProgress(t: Track | null) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!t?.isPlaying) return;
@@ -86,7 +68,7 @@ function useProgress(t: Track | null) {
 }
 
 /** Seeking for whichever source drives the player; null when it can't seek. */
-function useSeek(state: PlayerState): ((ms: number) => void) | null {
+export function useSeek(state: PlayerState): ((ms: number) => void) | null {
   const local = useLocalSeek();
   if (state.mode === "local") {
     return state.local.data?.canSeek ? (ms) => local.mutate(ms) : null;
@@ -101,7 +83,7 @@ function useSeek(state: PlayerState): ((ms: number) => void) | null {
  * the time under the pointer), or use the arrow keys (5 s; Home / End). While a seek is on
  * its way, the bar stays where it was dropped instead of jumping back to the old position.
  */
-function SeekBar({
+export function SeekBar({
   progress,
   duration,
   fetchedAt,
@@ -231,22 +213,22 @@ function SeekBar({
  * - "local": the Spotify app on this computer through Windows' media controls. Used when the
  *   account isn't Premium (or isn't connected) and the Spotify app is open.
  */
-function usePlayerState() {
+export function usePlayerState() {
   const status = useSpotifyStatus();
   const connected = !!status.data?.connected;
   const me = useSpotifyMe(connected);
   const playback = usePlayback(connected);
   const action = useSpotifyAction();
-  const premium = me.data ? me.data.product === "premium" : true;
+  const free = useIsFree(me.data);
   const localSupported = !!useLocalSupported().data;
-  const wantLocal = localSupported && (!connected || (!!me.data && me.data.product !== "premium"));
+  const wantLocal = localSupported && (!connected || free);
   const local = useLocalSession(wantLocal);
   const localAction = useLocalAction();
   const mode: "api" | "local" = wantLocal && local.data ? "local" : "api";
-  return { connected, playback, action, premium, me, local, localAction, localSupported, mode, visible: connected || mode === "local" };
+  return { connected, playback, action, premium: !free, me, local, localAction, localSupported, mode, visible: connected || mode === "local" };
 }
 
-type PlayerState = ReturnType<typeof usePlayerState>;
+export type PlayerState = ReturnType<typeof usePlayerState>;
 
 type Track = {
   title: string;
@@ -261,7 +243,7 @@ type Track = {
 };
 
 /** The current track, from whichever source is driving the player. */
-function useTrack(state: PlayerState, artSize: number): Track | null {
+export function useTrack(state: PlayerState, artSize: number): Track | null {
   const l = state.mode === "local" ? state.local.data : null;
   const art = useLocalArtwork(l);
   if (l) {
@@ -291,7 +273,7 @@ function useTrack(state: PlayerState, artSize: number): Track | null {
   };
 }
 
-function Transport({ state, size = "sm" }: { state: PlayerState; size?: "sm" | "lg" }) {
+export function Transport({ state, size = "sm" }: { state: PlayerState; size?: "sm" | "lg" }) {
   const wrap = cn("flex items-center", size === "lg" ? "gap-3" : "gap-1");
   if (state.mode === "local" && state.local.data) {
     const l = state.local.data;
@@ -322,7 +304,7 @@ function Transport({ state, size = "sm" }: { state: PlayerState; size?: "sm" | "
         big
         label={p?.is_playing ? "Pause" : "Play"}
         disabled={!state.premium}
-        onClick={() => state.action.mutate(p?.is_playing ? spotify.pause : () => spotify.play())}
+        onClick={() => state.action.mutate(p?.is_playing ? spotify.pause : () => playAnywhere())}
       >
         {state.action.isPending ? <Loader2 className="size-3.5 animate-spin" /> : p?.is_playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
       </Ctl>
@@ -333,8 +315,8 @@ function Transport({ state, size = "sm" }: { state: PlayerState; size?: "sm" | "
   );
 }
 
-function NowPlaying({ state, compact }: { state: PlayerState; compact?: boolean }) {
-  const t = useTrack(state, compact ? 64 : 300);
+function NowPlaying({ state }: { state: PlayerState }) {
+  const t = useTrack(state, 64);
   const progress = useProgress(t);
   const onSeek = useSeek(state);
   const err = state.playback.error;
@@ -345,7 +327,7 @@ function NowPlaying({ state, compact }: { state: PlayerState; compact?: boolean 
     return (
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <SpotifyLogo />
-        <span className="flex-1">Nothing playing. Start music in Spotify on any device.</span>
+        <span className="flex-1">Nothing playing. Pick something in Music.</span>
       </div>
     );
   }
@@ -354,9 +336,9 @@ function NowPlaying({ state, compact }: { state: PlayerState; compact?: boolean 
       <div className="flex items-center gap-2.5">
         {t.art ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={t.art} alt={t.album ? `${t.album} cover` : ""} className={cn("shrink-0 rounded object-cover", compact ? "size-9" : "size-14")} />
+          <img src={t.art} alt={t.album ? `${t.album} cover` : ""} className={"size-9 shrink-0 rounded-md object-cover"} />
         ) : (
-          <span className={cn("flex shrink-0 items-center justify-center rounded bg-muted", compact ? "size-9" : "size-14")}>
+          <span className={"flex size-9 shrink-0 items-center justify-center rounded-md bg-muted"}>
             <SpotifyLogo />
           </span>
         )}
@@ -366,335 +348,71 @@ function NowPlaying({ state, compact }: { state: PlayerState; compact?: boolean 
           </p>
           <p className="truncate text-xs text-muted-foreground">{t.artists}</p>
         </div>
-        {compact && <Transport state={state} />}
+        <Transport state={state} />
       </div>
-      <SeekBar key={`${t.title}|${t.artists}`} progress={progress} duration={t.durationMs} fetchedAt={t.fetchedAt} onSeek={onSeek} compact={compact} />
+      <SeekBar key={`${t.title}|${t.artists}`} progress={progress} duration={t.durationMs} fetchedAt={t.fetchedAt} onSeek={onSeek} compact />
     </div>
   );
 }
 
-/** Compact player at the bottom of the sidebar. */
+/** Small player at the bottom of the page list, while something is playing. */
 export function SpotifySidebarWidget() {
   const state = usePlayerState();
   const display = usePlayerDisplay();
-  const setPanel = useUI((s) => s.setSpotifyPanelOpen);
-  if (!state.visible || display.data !== "sidebar") return null;
+  const panel = useUI((s) => s.panel);
+  const setPanel = useUI((s) => s.setPanel);
+  const playing = useTrack(state, 64);
+  if (!state.visible || display.data !== "sidebar" || panel === "music" || !playing) return null;
   return (
-    <section aria-label="Spotify" className="group mx-2 mb-1 rounded-lg border bg-background/60 p-2">
-      <NowPlaying state={state} compact />
-      <div className="mt-1 flex items-center justify-between">
-        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-          <SpotifyLogo className="size-3" />
-          {state.mode === "local" ? "Spotify on this computer" : (state.playback.data?.device?.name ?? "Spotify")}
-        </span>
-        <button
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => setPanel(true)}
-          className="flex items-center gap-1 rounded px-1 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          <Maximize2 className="size-3" /> More
-        </button>
-      </div>
+    <section aria-label="Spotify" className="mx-2 mb-2 rounded-xl bg-background p-2.5">
+      <NowPlaying state={state} />
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setPanel("music")}
+        className="mt-0.5 flex w-full items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground"
+      >
+        <SpotifyLogo className="size-3" />
+        <span className="flex-1 truncate">{state.mode === "local" ? "Spotify on this computer" : (state.playback.data?.device?.name ?? "Spotify")}</span>
+        <Maximize2 className="size-3" aria-label="Open Music" />
+      </button>
     </section>
   );
 }
 
-/** Optional floating mini-player + the expanded panel (rendered once in the shell). */
+/** The Music button's picture: the cover of what's playing with its progress around it. */
+export function MusicDisc() {
+  const state = usePlayerState();
+  const track = useTrack(state, 64);
+  const progress = useProgress(track);
+  if (!track?.art) return <Music className="size-5" strokeWidth={1.75} />;
+  const done = track.durationMs > 0 ? Math.min(100, (progress / track.durationMs) * 100) : 0;
+  return (
+    <span className="flex size-8 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--brand) ${done}%, var(--border) 0)` }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={track.art} alt="" className="size-7 rounded-full object-cover" />
+    </span>
+  );
+}
+
+/** Optional mini player in the corner of the window (Settings → Integrations). */
 export function SpotifyFloatingPlayer() {
   const state = usePlayerState();
   const display = usePlayerDisplay();
-  const open = useUI((s) => s.spotifyPanelOpen);
-  const setOpen = useUI((s) => s.setSpotifyPanelOpen);
-  if (!state.visible) return null;
+  const panel = useUI((s) => s.panel);
+  const setPanel = useUI((s) => s.setPanel);
+  if (!state.visible || display.data !== "floating" || panel) return null;
   return (
-    <>
-      {display.data === "floating" && (
-        <aside aria-label="Spotify mini player" className="fixed right-4 bottom-4 z-40 w-72 rounded-xl border bg-popover p-3 shadow-lg">
-          <NowPlaying state={state} compact />
-          <div className="mt-1 flex justify-end">
-            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(true)} className="flex items-center gap-1 rounded px-1 text-[11px] text-muted-foreground hover:bg-accent">
-              <Maximize2 className="size-3" /> Expand
-            </button>
-          </div>
-        </aside>
-      )}
-      <Sheet open={open} onOpenChange={setOpen} modal={false}>
-        <SheetContent
-          side="right"
-          className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-sm"
-          showCloseButton={false}
-          onOpenAutoFocus={(e) => e.preventDefault()}
-        >
-          <SheetTitle className="sr-only">Spotify</SheetTitle>
-          <SheetDescription className="sr-only">Control your Spotify playback</SheetDescription>
-          <ExpandedPlayer state={state} onClose={() => setOpen(false)} />
-        </SheetContent>
-      </Sheet>
-    </>
-  );
-}
-
-function ExpandedPlayer({ state, onClose }: { state: PlayerState; onClose: () => void }) {
-  const track = useTrack(state, 300);
-  const [tab, setTab] = useState<"playlists" | "search" | "recent" | "devices">("playlists");
-  const p = state.playback.data;
-  const [volume, setVolume] = useState<number | null>(null);
-  const supportsVolume = !!p?.device && p.device.volume_percent !== null && p.device.supports_volume !== false;
-  return (
-    <div className="flex h-full flex-col">
-      <header className="flex items-center gap-2 border-b px-4 py-3">
-        <SpotifyLogo />
-        <span className="flex-1 text-sm font-medium">Spotify</span>
-        <button type="button" aria-label="Minimise player" onClick={onClose} className="flex size-7 items-center justify-center rounded-md hover:bg-accent">
-          <Minimize2 className="size-4" />
-        </button>
-      </header>
-      <div className="border-b p-4">
-        <NowPlaying state={state} />
-        <div className="mt-3 flex items-center justify-between">
-          <Transport state={state} size="lg" />
-          {track?.url && (
-            <a href={track.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-              Open in Spotify <ExternalLink className="size-3" />
-            </a>
-          )}
-        </div>
-        {state.mode === "api" && supportsVolume && state.premium && (
-          <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-            <Volume2 className="size-4" />
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={volume ?? p!.device.volume_percent ?? 50}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              onMouseUp={() => volume !== null && state.action.mutate(() => spotify.volume(volume))}
-              onKeyUp={() => volume !== null && state.action.mutate(() => spotify.volume(volume))}
-              aria-label="Volume"
-              className="flex-1 accent-[#1DB954]"
-            />
-          </label>
-        )}
-        {state.mode === "local" ? (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Speaker className="size-3.5" /> Playing in the Spotify app on this computer
-          </p>
-        ) : (
-          p?.device && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Speaker className="size-3.5" /> Playing on {p.device.name}
-            </p>
-          )
-        )}
-        {state.connected && !state.premium && (
-          <p className="mt-3 rounded-md bg-muted px-2.5 py-2 text-xs text-muted-foreground">
-            {state.mode === "local"
-              ? "Free account: Skele controls the Spotify app on this computer (play, pause, skip). Starting playlists, volume and devices need Premium."
-              : state.localSupported
-                ? "Free account: open the Spotify app on this computer to play, pause and skip from Skele. Starting playlists, volume and devices need Premium."
-                : "Spotify only allows playback control (play, pause, skip, volume, devices) for Premium accounts. You can still see what's playing and browse your playlists."}
-          </p>
-        )}
-      </div>
-      {!state.connected ? (
-        <p className="p-4 text-xs text-muted-foreground">
-          Controlling the Spotify app on this computer.{" "}
-          <Link href={routes.settings("integrations")} onClick={onClose} className="text-foreground underline">
-            Connect Spotify
-          </Link>{" "}
-          to also browse your playlists and recently played.
-        </p>
-      ) : (
-        <>
-      <nav className="flex border-b text-xs" role="tablist">
-        {(
-          [
-            ["playlists", ListMusic, "Playlists"],
-            ["search", Search, "Search"],
-            ["recent", History, "Recent"],
-            ["devices", Speaker, "Devices"],
-          ] as const
-        ).map(([id, Icon, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={cn("flex flex-1 items-center justify-center gap-1 py-2 text-muted-foreground hover:text-foreground", tab === id && "border-b-2 border-foreground text-foreground")}
-          >
-            <Icon className="size-3.5" /> {label}
-          </button>
-        ))}
-      </nav>
-      <div className="min-h-0 flex-1 overflow-y-auto p-2 scrollbar-thin">
-        {tab === "playlists" && <Playlists state={state} />}
-        {tab === "search" && <SearchTab state={state} />}
-        {tab === "recent" && <Recent state={state} />}
-        {tab === "devices" && <Devices state={state} />}
-      </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function Row({ image, title, subtitle, onClick, disabled }: { image: string | null; title: string; subtitle?: string; onClick?: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-accent disabled:hover:bg-transparent"
-    >
-      {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" className="size-9 shrink-0 rounded" />
-      ) : (
-        <span className="flex size-9 shrink-0 items-center justify-center rounded bg-muted">
-          <ListMusic className="size-4 text-muted-foreground" />
-        </span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm">{title}</span>
-        {subtitle && <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>}
-      </span>
-    </button>
-  );
-}
-
-function Loading() {
-  return (
-    <div className="space-y-2 p-2">
-      {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-10" />
-      ))}
-    </div>
-  );
-}
-
-function ErrorNote({ error }: { error: unknown }) {
-  return <p className="p-3 text-sm text-muted-foreground">{error instanceof Error ? error.message : "Couldn't load from Spotify."}</p>;
-}
-
-function Playlists({ state }: { state: PlayerState }) {
-  const list = useQuery({ queryKey: spotifyKeys.playlists, queryFn: spotify.playlists, retry: false });
-  if (list.error) return <ErrorNote error={list.error} />;
-  if (!list.data) return <Loading />;
-  if (!list.data.length) return <p className="p-3 text-sm text-muted-foreground">No playlists yet.</p>;
-  return (
-    <>
-      {list.data.filter(Boolean).map((pl) => (
-        <Row
-          key={pl.id}
-          image={pickImage(pl.images)}
-          title={pl.name}
-          subtitle={`${pl.tracks.total} tracks · ${pl.owner.display_name}`}
-          disabled={!state.premium}
-          onClick={() => state.action.mutate(() => spotify.play({ context_uri: pl.uri }))}
-        />
-      ))}
-    </>
-  );
-}
-
-function SearchTab({ state }: { state: PlayerState }) {
-  const [query, setQuery] = useState("");
-  const [term, setTerm] = useState("");
-  const results = useQuery({ queryKey: ["spotify", "search", term], queryFn: () => spotify.search(term), enabled: term.length > 1, retry: false });
-  return (
-    <div>
-      <form
-        className="p-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setTerm(query.trim());
-        }}
+    <aside aria-label="Spotify mini player" className="fixed right-5 bottom-5 z-40 w-72 rounded-2xl border bg-popover p-3 shadow-lg">
+      <NowPlaying state={state} />
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setPanel("music")}
+        className="mt-1 ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
       >
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search songs and playlists"
-          aria-label="Search Spotify"
-          className="h-8 w-full rounded-md border bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-        />
-      </form>
-      {results.error && <ErrorNote error={results.error} />}
-      {results.isFetching && <Loading />}
-      {results.data && (
-        <>
-          {results.data.tracks.items.map((t) => (
-            <Row
-              key={t.id}
-              image={pickImage(t.album.images)}
-              title={t.name}
-              subtitle={t.artists.map((a) => a.name).join(", ")}
-              disabled={!state.premium}
-              onClick={() => state.action.mutate(() => spotify.play({ uris: [t.uri] }))}
-            />
-          ))}
-          {results.data.playlists.items
-            .filter((pl): pl is NonNullable<typeof pl> => !!pl)
-            .map((pl) => (
-              <Row
-                key={pl.id}
-                image={pickImage(pl.images)}
-                title={pl.name}
-                subtitle="Playlist"
-                disabled={!state.premium}
-                onClick={() => state.action.mutate(() => spotify.play({ context_uri: pl.uri }))}
-              />
-            ))}
-        </>
-      )}
-    </div>
+        <Maximize2 className="size-3" /> Open Music
+      </button>
+    </aside>
   );
 }
-
-function Recent({ state }: { state: PlayerState }) {
-  const recent = useQuery({ queryKey: spotifyKeys.recent, queryFn: spotify.recentlyPlayed, retry: false });
-  if (recent.error) return <ErrorNote error={recent.error} />;
-  if (!recent.data) return <Loading />;
-  return (
-    <>
-      {recent.data.map(({ track, played_at }) => (
-        <Row
-          key={`${track.id}-${played_at}`}
-          image={pickImage(track.album.images)}
-          title={track.name}
-          subtitle={track.artists.map((a) => a.name).join(", ")}
-          disabled={!state.premium}
-          onClick={() => state.action.mutate(() => spotify.play({ uris: [track.uri] }))}
-        />
-      ))}
-    </>
-  );
-}
-
-function Devices({ state }: { state: PlayerState }) {
-  const devices = useQuery({ queryKey: spotifyKeys.devices, queryFn: spotify.devices, retry: false, refetchInterval: 10_000 });
-  if (devices.error) return <ErrorNote error={devices.error} />;
-  if (!devices.data) return <Loading />;
-  if (!devices.data.length) return <p className="p-3 text-sm text-muted-foreground">No devices found. Open Spotify on your phone, computer or speaker.</p>;
-  return (
-    <>
-      {devices.data.map((d) => (
-        <button
-          key={d.id ?? d.name}
-          type="button"
-          disabled={!d.id || d.is_restricted || !state.premium || d.is_active}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => d.id && state.action.mutate(() => spotify.transfer(d.id!))}
-          className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm hover:bg-accent disabled:hover:bg-transparent"
-        >
-          <Speaker className={cn("size-4", d.is_active ? "text-[#1DB954]" : "text-muted-foreground")} />
-          <span className="flex-1 truncate">{d.name}</span>
-          <span className="text-xs text-muted-foreground">{d.is_active ? "Playing" : d.is_restricted ? "Can't control" : d.type}</span>
-        </button>
-      ))}
-    </>
-  );
-}
-

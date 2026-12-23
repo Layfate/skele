@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { errorMessage } from "@/lib/errors";
 import * as registry from "@/data/registry";
 import { createSampleWorkspace, createWorkspace, deleteWorkspace } from "@/data/workspaces";
+import { deleteWorkspaceChats } from "@/features/chat/store";
 import { importWorkspace } from "@/data/backup";
 import type { WorkspaceMeta } from "@/data/types";
 import type { CreateWorkspaceInput, UpdateWorkspaceInput } from "./schemas";
@@ -94,6 +95,7 @@ export function useDeleteWorkspace() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
+      await deleteWorkspaceChats(id);
       await deleteWorkspace(id);
       return id;
     },
